@@ -18,15 +18,18 @@ button:disabled{opacity:.5}
 </style></head><body><div class="wrap">
 <h1>نواة — تحكم في اللاب</h1>
 <div id="log">اكتب طلبك بالعربي وأنا أنفذه على اللاب.</div>
+<div class="row" style="margin-bottom:8px"><input id="k" placeholder="مفتاح Gemini" style="flex:1;border-radius:10px;border:1px solid #24304a;background:#0f1524;color:#e9eefc;padding:10px;font-size:13px"><button onclick="savek()">حفظ</button></div>
 <div class="row"><textarea id="q" placeholder="مثال: افتح لي الآلة الحاسبة"></textarea><button id="b" onclick="go()">نفّذ</button></div>
 <div class="note" id="note"></div>
 </div>
 <script>
 var AG='http://127.0.0.1:8765/run?token=nawah2026&cmd=';
-var KEY=localStorage.getItem('flutter.gemini_key')||'';
+var KEY=(localStorage.getItem('nawah_key')||localStorage.getItem('flutter.gemini_key')||'').trim();
 var MODEL='gemini-3.8-flash';
 var SYS='انت نواة، مساعد يتحكم في لاب ويندوز للمستخدم. حول طلب المستخدم لامر PowerShell واحد ينفذه. قواعد صارمة: لا تزوّد اي شيء لم يطلبه. رد بامر واحد فقط بين <cmd></cmd>. لو الطلب مش محتاج تنفيذ على اللاب رد بالجواب بين <say></say>. الاوامر تكون غير تفاعلية وترجع نص. امثلة: افتح الحاسبة => <cmd>Start-Process calc</cmd> ; افتح نوت باد => <cmd>Start-Process notepad</cmd> ; ايه تاريخ النهارده => <cmd>Get-Date</cmd>';
 var log=document.getElementById('log'),q=document.getElementById('q'),b=document.getElementById('b');
+function savek(){var v=document.getElementById('k').value.trim();if(!v){add('اكتب المفتاح الاول.','c');return;}localStorage.setItem('nawah_key',v);KEY=v;document.getElementById('note').textContent='تم حفظ المفتاح.';}
+document.getElementById('k').value=KEY;
 function add(t,c){var d=document.createElement('div');d.className=c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
 document.getElementById('note').textContent = KEY?'':'مفتاح Gemini مش موجود على المتصفح ده. افتح نواة الاول وسجل المفتاح.';
 async function go(){
