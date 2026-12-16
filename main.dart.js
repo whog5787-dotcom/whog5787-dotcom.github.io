@@ -52105,9 +52105,9 @@ q="\u0646\u0648\u0627\u0647 - Nawah:-  "+a
 p=A.wI(j,B.c2,j,1,j,A.dG(j,j,j,j,j,j,j,j,j,B.mL,q),B.aZ,B.ae,j,B.eK,B.bb)
 p.wP()
 o=p.b.c
-n=o+6
-n=n<380?n:380
-m=2400+B.e.aO((n+o)*9)
+n=o+10
+n=n<420?n:420
+m=3200+B.e.aO((n+o)*12)
 l=A.rf(new A.asz(n,q,m),!1,!1)
 s.nD(0,l)
 k.k1=l
@@ -54412,14 +54412,14 @@ o.wP()
 s=o.b.c
 r=p.d
 r===$&&A.a()
-return A.zu(new A.eS(B.d_,q,q,A.kj(r,new A.awv(p,b.b,s),A.iv(new A.eS(B.eC,q,q,A.bJ(p.a.c,1,q,q,!1,B.mL,q,B.ae),q),18,s+2)),q),B.Q)},
+return A.zu(new A.eS(B.d_,q,q,A.kj(r,new A.awv(p,b.b,s),A.iv(new A.eS(B.eC,q,q,A.bJ(p.a.c,1,q,q,!1,B.mL,q,B.ae),q),18,s+8)),q),B.Q)},
 $S:177}
 A.awv.prototype={
 $2(a,b){var s=this.b,r=this.a.d
 r===$&&A.a()
 r=r.x
 r===$&&A.a()
-return A.S6(b,new A.i(s-(s+this.c)*r,0))},
+return A.S6(b,new A.i(s+8-(s+this.c+34)*r,0))},
 $S:190}
 A.Jd.prototype={
 l(){var s=this,r=s.bv$
