@@ -36,7 +36,23 @@
   </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+    <script id="nawah-nosw">
+    (function () {
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) { r.unregister(); });
+          });
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            ks.forEach(function (k) { caches.delete(k); });
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+<script src="flutter_bootstrap.js" async></script>
   <script>
     (function () {
       function hide() {

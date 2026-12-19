@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="نواة — مساعدك اللي بينفّذ">
+  <meta name="theme-color" content="#05070D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="نواة">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2715%27%20fill%3D%27%230B1020%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2718%27%20fill%3D%27none%27%20stroke%3D%27%23A855F7%27%20stroke-width%3D%276%27%2F%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%276.5%27%20fill%3D%27%23FFFFFF%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2720%27%20r%3D%273.6%27%20fill%3D%27%232AD3C0%27%2F%3E%3C%2Fsvg%3E">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Nawah</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #05070D;
+      overflow: hidden;
+    }
+    #scan-overlay { position: fixed; inset: 0; z-index: 100000; background: rgba(5,7,13,.95);
+      display: flex; align-items: center; justify-content: center; }
+    .scan-box { position: relative; width: min(92vw, 460px); }
+    #scan-video { width: 100%; border-radius: 18px; background: #000; display: block; }
+    .scan-frame { position: absolute; left: 12%; right: 12%; top: 24%; bottom: 24%;
+      border: 2px solid rgba(42,211,192,.9); border-radius: 14px; pointer-events: none; }
+    .scan-hint { color: #8B93A8; font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px;
+      text-align: center; margin-top: 14px; }
+    #scan-close { display: block; margin: 16px auto 0; padding: 10px 24px; border: 0; border-radius: 12px;
+      background: #5B7BFF; color: #fff; font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px; cursor: pointer; }
+  </style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    (function () {
+      function hide() {
+        var s = document.getElementById('splash');
+        if (!s) return;
+        s.style.opacity = '0';
+        setTimeout(function () { if (s && s.parentNode) s.parentNode.removeChild(s); }, 500);
+      }
+      window.addEventListener('flutter-first-frame', hide);
+      setTimeout(hide, 15000);
+    })();
+  </script>
+  <script>
+    window.__nawahScan = function () {
+      return new Promise(function (resolve) {
+        var WANT = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code','data_matrix','pdf417','aztec'];
+        if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { resolve(''); return; }
+        var overlay = document.createElement('div');
+        overlay.id = 'scan-overlay';
+        overlay.innerHTML = '<div class="scan-box"><video id="scan-video" playsinline muted autoplay></video>' +
+          '<div class="scan-frame"></div><div class="scan-hint">وجّه الكاميرا ناحية الباركود</div>' +
+          '<button id="scan-close">إلغاء</button></div>';
+        document.body.appendChild(overlay);
+        var video = overlay.querySelector('#scan-video');
+        var stream = null, timer = null, finished = false;
+
+        function cleanup() {
+          if (timer) { clearInterval(timer); timer = null; }
+          if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+          if (overlay.parentNode) { overlay.parentNode.removeChild(overlay); }
+        }
+        function done(v) { if (finished) { return; } finished = true; cleanup(); resolve(v || ''); }
+        overlay.querySelector('#scan-close').onclick = function () { done(''); };
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
+          stream = st;
+          video.srcObject = st;
+          return video.play();
+        }).then(function () {
+          return BarcodeDetector.getSupportedFormats().catch(function () { return []; });
+        }).then(function (list) {
+          var use = WANT.filter(function (f) { return list.indexOf(f) >= 0; });
+          var det;
+          try { det = use.length ? new BarcodeDetector({ formats: use }) : new BarcodeDetector(); }
+          catch (e) { done(''); return; }
+          timer = setInterval(function () {
+            if (finished || video.readyState < 2) { return; }
+            det.detect(video).then(function (codes) {
+              if (codes && codes.length && codes[0].rawValue) { done(codes[0].rawValue); }
+            }).catch(function () {});
+          }, 300);
+        }).catch(function () { done(''); });
+      });
+    };
+    window.__nawahDeferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__nawahDeferred = e;
+    });
+    window.__nawahRefresh = function () {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) { try { r.update(); } catch (e) {} });
+          });
+        }
+      } catch (e) {}
+      setTimeout(function () { location.reload(); }, 250);
+    };
+    window.__nawahInstall = function () {
+      if (window.__nawahDeferred) {
+        window.__nawahDeferred.prompt();
+        window.__nawahDeferred = null;
+        return '1';
+      }
+      return '0';
+    };
+  </script>
+</body>
+</html>
