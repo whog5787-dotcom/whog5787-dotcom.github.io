@@ -54,115 +54,9 @@
   </script>
 <script src="flutter_bootstrap.js" async></script>
   <script>
-    (function () {
-      function hide() {
-        var s = document.getElementById('splash');
-        if (!s) return;
-        s.style.opacity = '0';
-        setTimeout(function () { if (s && s.parentNode) s.parentNode.removeChild(s); }, 500);
-      }
-      window.addEventListener('flutter-first-frame', hide);
-      setTimeout(hide, 15000);
-    })();
-  </script>
-  <script>
-    window.__nawahScan = function () {
-      return new Promise(function (resolve) {
-        var WANT = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code','data_matrix','pdf417','aztec'];
-        if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { resolve(''); return; }
-        var overlay = document.createElement('div');
-        overlay.id = 'scan-overlay';
-        overlay.innerHTML = '<div class="scan-box"><video id="scan-video" playsinline muted autoplay></video>' +
-          '<div class="scan-frame"></div><div class="scan-hint">وجّه الكاميرا ناحية الباركود</div>' +
-          '<button id="scan-close">إلغاء</button></div>';
-        document.body.appendChild(overlay);
-        var video = overlay.querySelector('#scan-video');
-        var stream = null, timer = null, finished = false;
-
-        function cleanup() {
-          if (timer) { clearInterval(timer); timer = null; }
-          if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-          if (overlay.parentNode) { overlay.parentNode.removeChild(overlay); }
-        }
-        function done(v) { if (finished) { return; } finished = true; cleanup(); resolve(v || ''); }
-        overlay.querySelector('#scan-close').onclick = function () { done(''); };
-
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
-          stream = st;
-          video.srcObject = st;
-          return video.play();
-        }).then(function () {
-          return BarcodeDetector.getSupportedFormats().catch(function () { return []; });
-        }).then(function (list) {
-          var use = WANT.filter(function (f) { return list.indexOf(f) >= 0; });
-          var det;
-          try { det = use.length ? new BarcodeDetector({ formats: use }) : new BarcodeDetector(); }
-          catch (e) { done(''); return; }
-          timer = setInterval(function () {
-            if (finished || video.readyState < 2) { return; }
-            det.detect(video).then(function (codes) {
-              if (codes && codes.length && codes[0].rawValue) { done(codes[0].rawValue); }
-            }).catch(function () {});
-          }, 300);
-        }).catch(function () { done(''); });
-      });
-    };
-    window.__nawahDeferred = null;
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      window.__nawahDeferred = e;
-    });
-    window.__nawahRefresh = function () {
-      try {
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-          navigator.serviceWorker.getRegistrations().then(function (rs) {
-            rs.forEach(function (r) { try { r.update(); } catch (e) {} });
-          });
-        }
-      } catch (e) {}
-      setTimeout(function () { location.reload(); }, 250);
-    };
-    window.__nawahInstall = function () {
-      if (window.__nawahDeferred) {
-        window.__nawahDeferred.prompt();
-        window.__nawahDeferred = null;
-        return '1';
-      }
-      return '0';
-    };
-  </script>
-<script>
-window.__nawahShare = async function (b64, name, mime) {
-  try {
-    var bin = atob(b64);
-    var n = bin.length;
-    var buf = new Uint8Array(n);
-    for (var i = 0; i < n; i++) { buf[i] = bin.charCodeAt(i); }
-    var file = new File([buf], name, { type: mime });
-    if (!navigator.canShare || !navigator.canShare({ files: [file] })) { return 'unsupported'; }
-    await navigator.share({ files: [file], title: name });
-    return 'ok';
-  } catch (e) { return 'cancel'; }
-};
-</script>
-<script>
 (function () {
-  var overlay = null, depth = 0;
-  function ensure() {
-    if (overlay) return overlay;
-    overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:none;pointer-events:none;';
-    var box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:26px;top:26px;right:26px;bottom:26px;border:3px dashed rgba(255,255,255,0.9);border-radius:22px;background:rgba(6,8,15,0.72);display:flex;align-items:center;justify-content:center;';
-    var t = document.createElement('div');
-    t.textContent = 'Drop files here';
-    t.style.cssText = 'color:#fff;font:600 30px system-ui,Segoe UI,Arial,sans-serif;';
-    box.appendChild(t);
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
-    return overlay;
-  }
-  function show(v) { var o = ensure(); o.style.display = v ? 'flex' : 'none'; }
+  var depth = 0;
+  function drag(on) { if (window.__nawahOnDrag) window.__nawahOnDrag(on ? 1 : 0); }
   function push(file) {
     if (!file) return;
     var fr = new FileReader();
@@ -202,7 +96,7 @@ window.__nawahShare = async function (b64, name, mime) {
     if (!hasFiles(e.dataTransfer)) return;
     e.preventDefault();
     depth++;
-    show(true);
+    drag(true);
   }, true);
   document.addEventListener('dragover', function (e) {
     if (!hasFiles(e.dataTransfer)) return;
@@ -211,7 +105,7 @@ window.__nawahShare = async function (b64, name, mime) {
   document.addEventListener('dragleave', function (e) {
     if (!hasFiles(e.dataTransfer)) return;
     depth = depth - 1;
-    if (depth <= 0) { depth = 0; show(false); }
+    if (depth <= 0) { depth = 0; drag(false); }
   }, true);
   document.addEventListener('drop', function (e) {
     if (!e.dataTransfer) return;
@@ -220,12 +114,14 @@ window.__nawahShare = async function (b64, name, mime) {
     e.preventDefault();
     e.stopPropagation();
     depth = 0;
-    show(false);
+    drag(false);
     for (var i = 0; i < fs.length; i++) push(fs[i]);
   }, true);
   window.__nawahSetFileHandler = function (fn) { window.__nawahOnFile = fn; };
+  window.__nawahSetDragHandler = function (fn) { window.__nawahOnDrag = fn; };
 })();
 </script>
+
 
 </body>
 </html>
