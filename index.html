@@ -145,5 +145,87 @@ window.__nawahShare = async function (b64, name, mime) {
   } catch (e) { return 'cancel'; }
 };
 </script>
+<script>
+(function () {
+  var overlay = null, depth = 0;
+  function ensure() {
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:none;pointer-events:none;';
+    var box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:26px;top:26px;right:26px;bottom:26px;border:3px dashed rgba(255,255,255,0.9);border-radius:22px;background:rgba(6,8,15,0.72);display:flex;align-items:center;justify-content:center;';
+    var t = document.createElement('div');
+    t.textContent = 'Drop files here';
+    t.style.cssText = 'color:#fff;font:600 30px system-ui,Segoe UI,Arial,sans-serif;';
+    box.appendChild(t);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+  function show(v) { var o = ensure(); o.style.display = v ? 'flex' : 'none'; }
+  function push(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var s = String(fr.result || '');
+      var i = s.indexOf(',');
+      var b64 = i >= 0 ? s.slice(i + 1) : s;
+      var nm = file.name || ('file-' + Date.now());
+      var mt = file.type || 'application/octet-stream';
+      if (window.__nawahOnFile) window.__nawahOnFile(nm, mt, b64);
+    };
+    fr.readAsDataURL(file);
+  }
+  function hasFiles(dt) {
+    if (!dt) return false;
+    var t = dt.types || [];
+    for (var i = 0; i < t.length; i++) { if (t[i] === 'Files') return true; }
+    return false;
+  }
+  document.addEventListener('paste', function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    var items = cd.items || [];
+    var files = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].kind === 'file') {
+        var f = items[i].getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (!files.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    for (var k = 0; k < files.length; k++) push(files[k]);
+  }, true);
+  document.addEventListener('dragenter', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    depth++;
+    show(true);
+  }, true);
+  document.addEventListener('dragover', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dragleave', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    depth = depth - 1;
+    if (depth <= 0) { depth = 0; show(false); }
+  }, true);
+  document.addEventListener('drop', function (e) {
+    if (!e.dataTransfer) return;
+    var fs = e.dataTransfer.files;
+    if (!fs || !fs.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    depth = 0;
+    show(false);
+    for (var i = 0; i < fs.length; i++) push(fs[i]);
+  }, true);
+  window.__nawahSetFileHandler = function (fn) { window.__nawahOnFile = fn; };
+})();
+</script>
+
 </body>
 </html>
