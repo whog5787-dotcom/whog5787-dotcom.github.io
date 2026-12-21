@@ -54481,8 +54481,9 @@ if(r!==s.xr)s.P(new A.awf(s,r))},
 aq1(a){var s=this.xr
 if(s===100)return a
 return A.aO5(new A.auN(s/100,a))},
-api(){var s
-try{v.G.__nawahRefresh()}catch(s){this.bs("\u0646\u0648\u0627\u0647","\u0627\u0642\u0641\u0644 \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u0627\u0641\u062a\u062d\u0647\u0627 \u062a\u0627\u0646\u064a",this.Q)}},
+api(){var s,r
+try{s=B.c.gL(window.location.href.split("?"))
+window.location.assign(A.j(s)+"?r="+Date.now())}catch(r){this.bs("\u0646\u0648\u0627\u0647","\u0627\u0642\u0641\u0644 \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u0627\u0641\u062a\u062d\u0647\u0627 \u062a\u0627\u0646\u064a",this.Q)}},
 al6(){var s,r,q="0"
 try{q=v.G.__nawahInstall()}catch(s){}if(J.c(q,"1")){this.bs("\u0646\u0648\u0627\u0647","\u062f\u0648\u0633 Install \u0641\u064a \u0627\u0644\u0646\u0627\u0641\u0630\u0629 \u0627\u0644\u0644\u064a \u0638\u0647\u0631\u062a",this.Q)
 return}r=this.c
