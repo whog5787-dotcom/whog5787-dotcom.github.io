@@ -53669,7 +53669,7 @@ a2=J.bG(d2==null?"":d2)
 d2=J.V(a,"text")
 a3=J.bG(d2==null?"":d2)
 a4=m.e1(a2)
-a5=B.b.en(m.x1,new A.auH(m,a4))||B.b.en(c2,new A.auI(m,a4))
+a5=J.c(J.V(a,"mine"),!0)||B.b.en(m.x1,new A.auH(m,a4))||B.b.en(c2,new A.auI(m,a4))
 if(m.x1.length!==0&&!a5)continue
 c=J.aQ(a1)===0?a2:a1
 a6=m.adj(a1,a2)
