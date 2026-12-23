@@ -34,7 +34,20 @@
     #scan-close { display: block; margin: 16px auto 0; padding: 10px 24px; border: 0; border-radius: 12px;
       background: #5B7BFF; color: #fff; font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px; cursor: pointer; }
   </style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">  <style id="nawah-dark-bg">
+    html, body { background: #05070D !important; margin: 0; height: 100%; }
+    .flt-text-editing, input.flt-text-editing, textarea.flt-text-editing,
+    input, textarea {
+      background: transparent !important;
+      color: transparent !important;
+      caret-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    flt-semantics-placeholder { background: transparent !important; }
+  </style>
+</head>
 <body>
     <script id="nawah-nosw">
     (function () {
@@ -52,7 +65,7 @@
       } catch (e) {}
     })();
   </script>
-<script src="flutter_bootstrap.js?v=1798012882" async></script>
+<script src="flutter_bootstrap.js?v=1798013349" async></script>
   <script>
 (function () {
   var depth = 0;
