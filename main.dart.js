@@ -9886,7 +9886,7 @@ for(;;)switch(s){case 0:p=B.A.cC(0,B.bK.bD("2YXYs9iq2YbYr9in2Kp82LXZiNixINmI2YHZ
 o=A.bQ(a,null,t.w).w.a
 n=t.S
 s=3
-return A.n(A.aUf(B.GN,a,null,A.b([A.oY(A.yV("docs",p[0],B.GM),!0,48,null,0,n),A.oY(A.yV("media",p[1],B.H7),!0,48,null,1,n),A.oY(A.yV("cam",p[2],B.GX),!0,48,null,2,n),A.oY(A.yV("audio",p[3],B.Hm),!0,48,null,3,n),A.oY(A.yV("contacts",p[4],B.kA),!0,48,null,4,n),A.oY(A.yV("palette",p[5],B.Hy),!0,48,null,5,n),A.oY(A.yV("install",p[6],B.GO),!0,48,null,6,n)],t.BD),new A.tc(20,o.b-430,o.a-300,80),null,n),$async$a3u)
+return A.n(A.aUf(B.GN,a,null,A.b([A.oY(A.yV("docs",p[0],B.GM),!0,48,null,0,n),A.oY(A.yV("media",p[1],B.H7),!0,48,null,1,n),A.oY(A.yV("cam",p[2],B.GX),!0,48,null,2,n),A.oY(A.yV("mic",p[3],B.Hm),!0,48,null,3,n),A.oY(A.yV("add_contact",p[4],B.kA),!0,48,null,4,n),A.oY(A.yV("themes",p[5],B.Hy),!0,48,null,5,n),A.oY(A.yV("install",p[6],B.GO),!0,48,null,6,n)],t.BD),new A.tc(20,o.b-430,o.a-300,80),null,n),$async$a3u)
 case 3:m=g
 if(m==null){s=1
 break}n=J.lX(m)
