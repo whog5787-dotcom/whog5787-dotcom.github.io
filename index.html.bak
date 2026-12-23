@@ -34,86 +34,107 @@
     #scan-close { display: block; margin: 16px auto 0; padding: 10px 24px; border: 0; border-radius: 12px;
       background: #5B7BFF; color: #fff; font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px; cursor: pointer; }
   </style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">  <style id="nawah-dark-bg">
+    html, body { background: #05070D !important; margin: 0; height: 100%; }
+    .flt-text-editing, input.flt-text-editing, textarea.flt-text-editing,
+    input, textarea {
+      background: transparent !important;
+      color: transparent !important;
+      caret-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    flt-semantics-placeholder { background: transparent !important; }
+  </style>
+</head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
-  <script>
+    <script id="nawah-nosw">
     (function () {
-      function hide() {
-        var s = document.getElementById('splash');
-        if (!s) return;
-        s.style.opacity = '0';
-        setTimeout(function () { if (s && s.parentNode) s.parentNode.removeChild(s); }, 500);
-      }
-      window.addEventListener('flutter-first-frame', hide);
-      setTimeout(hide, 15000);
-    })();
-  </script>
-  <script>
-    window.__nawahScan = function () {
-      return new Promise(function (resolve) {
-        var WANT = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code','data_matrix','pdf417','aztec'];
-        if (!('BarcodeDetector' in window) || !navigator.mediaDevices) { resolve(''); return; }
-        var overlay = document.createElement('div');
-        overlay.id = 'scan-overlay';
-        overlay.innerHTML = '<div class="scan-box"><video id="scan-video" playsinline muted autoplay></video>' +
-          '<div class="scan-frame"></div><div class="scan-hint">وجّه الكاميرا ناحية الباركود</div>' +
-          '<button id="scan-close">إلغاء</button></div>';
-        document.body.appendChild(overlay);
-        var video = overlay.querySelector('#scan-video');
-        var stream = null, timer = null, finished = false;
-
-        function cleanup() {
-          if (timer) { clearInterval(timer); timer = null; }
-          if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-          if (overlay.parentNode) { overlay.parentNode.removeChild(overlay); }
-        }
-        function done(v) { if (finished) { return; } finished = true; cleanup(); resolve(v || ''); }
-        overlay.querySelector('#scan-close').onclick = function () { done(''); };
-
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) {
-          stream = st;
-          video.srcObject = st;
-          return video.play();
-        }).then(function () {
-          return BarcodeDetector.getSupportedFormats().catch(function () { return []; });
-        }).then(function (list) {
-          var use = WANT.filter(function (f) { return list.indexOf(f) >= 0; });
-          var det;
-          try { det = use.length ? new BarcodeDetector({ formats: use }) : new BarcodeDetector(); }
-          catch (e) { done(''); return; }
-          timer = setInterval(function () {
-            if (finished || video.readyState < 2) { return; }
-            det.detect(video).then(function (codes) {
-              if (codes && codes.length && codes[0].rawValue) { done(codes[0].rawValue); }
-            }).catch(function () {});
-          }, 300);
-        }).catch(function () { done(''); });
-      });
-    };
-    window.__nawahDeferred = null;
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      window.__nawahDeferred = e;
-    });
-    window.__nawahRefresh = function () {
       try {
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations().then(function (rs) {
-            rs.forEach(function (r) { try { r.update(); } catch (e) {} });
+            rs.forEach(function (r) { r.unregister(); });
+          });
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            ks.forEach(function (k) { caches.delete(k); });
           });
         }
       } catch (e) {}
-      setTimeout(function () { location.reload(); }, 250);
-    };
-    window.__nawahInstall = function () {
-      if (window.__nawahDeferred) {
-        window.__nawahDeferred.prompt();
-        window.__nawahDeferred = null;
-        return '1';
-      }
-      return '0';
-    };
+    })();
   </script>
+<script src="flutter_bootstrap.js" async></script>
+  <script>
+(function () {
+  var depth = 0;
+  function drag(on) { if (window.__nawahOnDrag) window.__nawahOnDrag(on ? 1 : 0); }
+  function push(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var s = String(fr.result || '');
+      var i = s.indexOf(',');
+      var b64 = i >= 0 ? s.slice(i + 1) : s;
+      var nm = file.name || ('file-' + Date.now());
+      var mt = file.type || 'application/octet-stream';
+      if (window.__nawahOnFile) window.__nawahOnFile(nm, mt, b64);
+    };
+    fr.readAsDataURL(file);
+  }
+  function hasFiles(dt) {
+    if (!dt) return false;
+    var t = dt.types || [];
+    for (var i = 0; i < t.length; i++) { if (t[i] === 'Files') return true; }
+    return false;
+  }
+  document.addEventListener('paste', function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    var items = cd.items || [];
+    var files = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].kind === 'file') {
+        var f = items[i].getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (!files.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    for (var k = 0; k < files.length; k++) push(files[k]);
+  }, true);
+  document.addEventListener('dragenter', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    depth++;
+    drag(true);
+  }, true);
+  document.addEventListener('dragover', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dragleave', function (e) {
+    if (!hasFiles(e.dataTransfer)) return;
+    depth = depth - 1;
+    if (depth <= 0) { depth = 0; drag(false); }
+  }, true);
+  document.addEventListener('drop', function (e) {
+    if (!e.dataTransfer) return;
+    var fs = e.dataTransfer.files;
+    if (!fs || !fs.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    depth = 0;
+    drag(false);
+    for (var i = 0; i < fs.length; i++) push(fs[i]);
+  }, true);
+  window.__nawahSetFileHandler = function (fn) { window.__nawahOnFile = fn; };
+  window.__nawahSetDragHandler = function (fn) { window.__nawahOnDrag = fn; };
+})();
+</script>
+
+
 </body>
 </html>
