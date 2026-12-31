@@ -48,7 +48,7 @@
     flt-semantics-placeholder { background: transparent !important; }
   </style>
 <style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#05070d;}</style>
-<meta name="nawah-build" content="20261231-100543">
+<meta name="nawah-build" content="20261231-130229">
 <script id="nawah-updater">
 /* NAWAH_UPDATER */
 (function () {
@@ -88,7 +88,7 @@
     return fetch('index.html?r=' + Date.now(), { cache: 'reload' })
       .then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (t) {
-        var m = /name="nawah-build"\\s+content="([^"]+)"/.exec(t || '');
+        var m = /name="nawah-build"\s+content="([^"]+)"/.exec(t || '');
         return m ? m[1] : '';
       })
       ['catch'](function () { return ''; });
@@ -120,24 +120,8 @@
     });
   }
 
-  function banner() {
-    try {
-      if ((location.search || '').indexOf('b=') < 0) { return; }
-      var d = document.createElement('div');
-      d.textContent = '\\u062a\\u0645 \\u062a\\u062d\\u062f\\u064a\\u062b \\u0646\\u0648\\u0627\\u0647';
-      d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2147483647;background:#1f6feb;color:#fff;font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:.96;pointer-events:none';
-      document.body.appendChild(d);
-      setTimeout(function () {
-        d.style.transition = 'opacity .6s';
-        d.style.opacity = '0';
-        setTimeout(function () { try { d.remove(); } catch (e) {} }, 800);
-      }, 4000);
-    } catch (e) {}
-  }
-
   function boot() {
     killSW();
-    banner();
     setTimeout(check, 2000);
     setInterval(check, 30000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { check(); } });
@@ -150,6 +134,7 @@
   }
 })();
 </script>
+
 
 
 
